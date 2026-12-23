@@ -14,3 +14,21 @@ model:
   filename: yolo26n_hand-gesture_12c_v1.pt
   image_size: 800
 
+augmentation:
+  hsv_h: 0.015
+  hsv_s: 0.4
+  hsv_v: 0.3
+
+  degrees: 10.0
+  translate: 0.0
+  scale: 0.3
+  shear: 0.0
+  perspective: 0.0
+
+  fliplr: 0.0
+  flipud: 0.0
+
+  mosaic: 0.0
+  mixup: 0.0
+  cutmix: 0.0
+
