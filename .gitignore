@@ -1,0 +1,13 @@
+*.pdf
+
+.vscode/
+venv/
+.venv/
+
+src/__pycache__/
+src/frame_extractor.py
+
+dataset/
+weights/
+videos/
+runs/
