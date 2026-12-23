@@ -32,3 +32,24 @@ augmentation:
   mixup: 0.0
   cutmix: 0.0
 
+training:
+  epochs: 100
+  batch_size: 16
+  workers: 4
+  patience: 20
+  device: null  # null = Ultralytics automatic selection; e.g. 0 or "cpu"
+  project_dir: runs
+  run_name: supersura_yolo26n_15class
+  pretrained: true
+  save: true
+  plots: false
+
+evaluation:
+  batch_size: 16
+  confidence: 0.001
+
+inference:
+  confidence: 0.50
+  show: true
+  save: false
+  source: 0     # 0 = default webcam; or path to image/video
