@@ -1,0 +1,9 @@
+# Project configuration
+# Paths are relative to the repository root.
+project:
+  name: hand-gesture-recognition
+  seed: 42
+
+data:
+  yaml: dataset/data.yaml
+
