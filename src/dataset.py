@@ -45,3 +45,25 @@ def load_dataset_config(data_yaml=None):
     data["_dataset_root"] = str(dataset_root)
     return data
 
+def dataset_summary(data_yaml=None):
+    data = load_dataset_config(data_yaml)
+    summary = {"num_classes": data["nc"], "class_names": data["names"], "splits": {}}
+    dataset_root = Path(data["_dataset_root"])
+    
+    for split in ("train", "val", "test"):
+        images_dir = Path(data[split])
+        if not images_dir.is_absolute():
+            images_dir = dataset_root / images_dir
+        labels = images_dir.parent / "labels"
+        summary["splits"][split] = {
+            "images": sum(p.suffix.lower() == ".jpg" for p in images_dir.iterdir() if p.is_file()),
+            "labels": len(list(labels.glob("*.txt"))),
+            "image_dir": str(images_dir),
+            "label_dir": str(labels),
+        }
+    
+    return summary
+
+if __name__ == "__main__":
+    from pprint import pprint
+    pprint(dataset_summary())
