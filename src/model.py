@@ -36,3 +36,7 @@ class GestureDetector:
             filename=model_config.get("filename", DEFAULT_FILE),
         )
 
+    @classmethod
+    def from_weights(cls, weights_path: str):
+        """Load a trained checkpoint such as weights/best.pt."""
+        return cls(weights_path)
