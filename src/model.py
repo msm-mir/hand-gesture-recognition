@@ -28,3 +28,11 @@ class GestureDetector:
     def predict(self, source, **kwargs):
         return self.model.predict(source=source, **kwargs)
 
+    @classmethod
+    def from_config(cls, model_config):
+        return cls(
+            weights_path=model_config.get("weights_path"),
+            repo_id=model_config.get("repo_id", DEFAULT_REPO),
+            filename=model_config.get("filename", DEFAULT_FILE),
+        )
+
