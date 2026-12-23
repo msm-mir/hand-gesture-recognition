@@ -10,3 +10,12 @@ def download_supersura_weights(repo_id=DEFAULT_REPO, filename=DEFAULT_FILE):
     """Download/cache the official checkpoint from Hugging Face."""
     return hf_hub_download(repo_id=repo_id, filename=filename)
 
+class GestureDetector:
+    def __init__(self, weights_path=None, repo_id=DEFAULT_REPO, filename=DEFAULT_FILE):
+        # If no local checkpoint is supplied, use SuperSura's published checkpoint.
+        self.weights_path = str(weights_path) if weights_path else download_supersura_weights(repo_id, filename)
+        if not Path(self.weights_path).is_file():
+            raise FileNotFoundError(f"Model weights not found: {self.weights_path}")
+        
+        self.model = YOLO(self.weights_path)
+
