@@ -19,3 +19,12 @@ class GestureDetector:
         
         self.model = YOLO(self.weights_path)
 
+    def train(self, **kwargs):
+        return self.model.train(**kwargs)
+
+    def validate(self, **kwargs):
+        return self.model.val(**kwargs)
+
+    def predict(self, source, **kwargs):
+        return self.model.predict(source=source, **kwargs)
+
