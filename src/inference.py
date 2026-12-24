@@ -1,5 +1,6 @@
 """Predict on a webcam, image, or video using the fine-tuned checkpoint."""
 import cv2
+from pathlib import Path
 from model import GestureDetector
 from utils import load_config, resolve_path, project_root
 
@@ -34,6 +35,23 @@ def run_inference(source=None, weights_path=None, config_path=None, confidence=N
 
     # Load the trained model.
     detector = GestureDetector(weights_path=weights)
+
+    # Set the prediction arguments.
+    kwargs = {
+        "imgsz": model_cfg.get("image_size", 800),
+        "conf": inf_cfg.get("confidence", 0.5) if confidence is None else confidence,
+        "save": False,
+        "verbose": False,
+    }
+
+    # Process a single image.
+    if isinstance(source, str) and Path(source).suffix.lower() == ".jpg":
+        results = detector.predict(source=source, **kwargs)
+        annotated_frame = results[0].plot()
+
+        # Display the prediction result.
+        cv2.imshow("Hand Gesture Recognition", annotated_frame)
+        cv2.waitKey(0)
 
     # Open the webcam.
     cap = cv2.VideoCapture(0)
