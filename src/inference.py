@@ -4,32 +4,49 @@ from model import GestureDetector
 from utils import load_config, resolve_path, project_root
 
 def run_inference(source=None, weights_path=None, config_path=None, confidence=None):
+    # Load the project configuration.
     cfg = load_config(config_path)
     inf_cfg = cfg.get("inference", {})
     model_cfg = cfg.get("model", {})
+
+    # Set the default input source.
     source = inf_cfg.get("source", 0) if source is None else source
     
+    # Convert a numeric string to a webcam index.
     if isinstance(source, str) and source.isdigit():
         source = int(source)
+    
+    # Resolve the path if the source is a file.
     elif isinstance(source, str):
         candidate = resolve_path(source)
         if candidate.exists():
             source = str(candidate)
 
+    # Set the default path to the best model weights.
     default_weights = resolve_path(
         f"{cfg['training'].get('project_dir', 'runs')}/"
         f"{cfg['training'].get('run_name', 'supersura_yolo26n_15class')}/weights/best.pt"
     )
+
+    # Use the provided weights or the default weights.
     weights = weights_path or default_weights
+
+    # Load the trained model.
     detector = GestureDetector(weights_path=weights)
 
+    # Open the webcam.
     cap = cv2.VideoCapture(0)
+
+    # Read and process frames while the webcam is open.
     while cap.isOpened():
         success, frame = cap.read()
-        if not success:
+        if not success: # Stop if a frame cannot be read.
             break
 
+        # Flip the frame horizontally to remove the mirror effect.
         frame = cv2.flip(frame, 1)
+
+        # Run object detection on the current frame.
         results = detector.predict(
             source=frame,
             imgsz=model_cfg.get("image_size", 800),
@@ -37,14 +54,20 @@ def run_inference(source=None, weights_path=None, config_path=None, confidence=N
             save=False,
             verbose=False,
         )
+
+        # Draw bounding boxes and class names on the frame.
         annotated_frame = results[0].plot()
+
+        # Display the annotated frame.
         cv2.imshow("Hand Gesture Recognition", annotated_frame)
 
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        if cv2.waitKey(1) & 0xFF == ord("q"): # Stop the program when the 'q' key is pressed.
             break
 
+    # Release the webcam and close all OpenCV windows.
     cap.release()
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":
+    # Run inference using the best model weights.
     run_inference(weights_path=project_root() / "weights" / "best.pt")
