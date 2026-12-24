@@ -4,6 +4,7 @@ import random
 import yaml
 
 def project_root() -> Path:
+    # Get the project root directory.
     return Path(__file__).resolve().parents[1]
 
 def load_config(config_path=None) -> dict:
