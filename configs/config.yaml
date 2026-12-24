@@ -16,12 +16,12 @@ model:
 
 augmentation:
   hsv_h: 0.015
-  hsv_s: 0.4
-  hsv_v: 0.3
+  hsv_s: 0.3
+  hsv_v: 0.5
 
-  degrees: 10.0
+  degrees: 25.0
   translate: 0.0
-  scale: 0.3
+  scale: 0.35
   shear: 0.0
   perspective: 0.0
 
