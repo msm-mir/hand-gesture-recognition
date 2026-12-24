@@ -27,8 +27,8 @@ class GestureDetector:
     def validate(self, **kwargs):
         return self.model.val(**kwargs)
 
-    def predict(self, **kwargs):
-        return self.model.predict(**kwargs)
+    def predict(self, source, **kwargs):
+        return self.model.predict(source=source, **kwargs)
 
     @classmethod
     def from_config(cls, model_config):
