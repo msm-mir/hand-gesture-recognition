@@ -58,15 +58,24 @@ def load_dataset_config(data_yaml=None):
     return data
 
 def dataset_summary(data_yaml=None):
+    # Load the dataset configuration.
     data = load_dataset_config(data_yaml)
-    summary = {"num_classes": data["nc"], "class_names": data["names"], "splits": {}}
     dataset_root = Path(data["_dataset_root"])
     
+    # Create a dictionary to store the dataset summary.
+    summary = {"num_classes": data["nc"], "class_names": data["names"], "splits": {}}
+    
+    # Count images and labels in each dataset split.
     for split in ("train", "val", "test"):
+        # Get the image directory for the current split.
         images_dir = Path(data[split])
         if not images_dir.is_absolute():
             images_dir = dataset_root / images_dir
+        
+        # Get the corresponding labels directory.
         labels = images_dir.parent / "labels"
+
+        # Store the file counts and directory paths.
         summary["splits"][split] = {
             "images": sum(p.suffix.lower() == ".jpg" for p in images_dir.iterdir() if p.is_file()),
             "labels": len(list(labels.glob("*.txt"))),
@@ -77,5 +86,6 @@ def dataset_summary(data_yaml=None):
     return summary
 
 if __name__ == "__main__":
+    # Print the dataset summary in a readable format.
     from pprint import pprint
     pprint(dataset_summary())
