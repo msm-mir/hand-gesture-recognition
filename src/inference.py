@@ -52,39 +52,38 @@ def run_inference(source=None, weights_path=None, config_path=None, confidence=N
         # Display the prediction result.
         cv2.imshow("Hand Gesture Recognition", annotated_frame)
         cv2.waitKey(0)
+    else:
+        # Open the webcam or video file.
+        cap = cv2.VideoCapture(source)
+        if not cap.isOpened():
+            raise RuntimeError(f"Could not open input source: {source}")
 
-    # Open the webcam.
-    cap = cv2.VideoCapture(0)
+        # Read and process frames while the source is open.
+        while cap.isOpened():
+            success, frame = cap.read()
+            if not success: # Stop if a frame cannot be read.
+                break
 
-    # Read and process frames while the webcam is open.
-    while cap.isOpened():
-        success, frame = cap.read()
-        if not success: # Stop if a frame cannot be read.
-            break
+            # Flip webcam frames horizontally to remove the mirror effect.
+            if isinstance(source, int):
+                frame = cv2.flip(frame, 1)
 
-        # Flip the frame horizontally to remove the mirror effect.
-        frame = cv2.flip(frame, 1)
+            # Run object detection on the current frame.
+            results = detector.predict(source=frame, **kwargs)
 
-        # Run object detection on the current frame.
-        results = detector.predict(
-            source=frame,
-            imgsz=model_cfg.get("image_size", 800),
-            conf=inf_cfg.get("confidence", 0.5) if confidence is None else confidence,
-            save=False,
-            verbose=False,
-        )
+            # Draw bounding boxes and class names on the frame.
+            annotated_frame = results[0].plot()
 
-        # Draw bounding boxes and class names on the frame.
-        annotated_frame = results[0].plot()
+            # Display the annotated frame.
+            cv2.imshow("Hand Gesture Recognition", annotated_frame)
 
-        # Display the annotated frame.
-        cv2.imshow("Hand Gesture Recognition", annotated_frame)
+            if cv2.waitKey(1) & 0xFF == ord("q"): # Stop the program when the 'q' key is pressed.
+                break
 
-        if cv2.waitKey(1) & 0xFF == ord("q"): # Stop the program when the 'q' key is pressed.
-            break
+        # Release the source.
+        cap.release()
 
-    # Release the webcam and close all OpenCV windows.
-    cap.release()
+    # Close all OpenCV windows.
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":
