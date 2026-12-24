@@ -8,16 +8,20 @@ def project_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 def load_config(config_path=None) -> dict:
+    # Set the path to the configuration file.
     path = Path(config_path) if config_path else project_root() / "configs" / "config.yaml"
     if not path.is_absolute():
         path = project_root() / path
     if not path.is_file():
         raise FileNotFoundError(f"Config file not found: {path}")
     
+    # Load the configuration from the YAML file.
     with path.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
 
+    # Add the project root path to the configuration.
     cfg["_project_root"] = str(project_root())
+    
     return cfg
 
 def resolve_path(value) -> Path:
