@@ -25,6 +25,7 @@ def load_config(config_path=None) -> dict:
     return cfg
 
 def resolve_path(value) -> Path:
+    # Convert the given path to an absolute path if needed.
     path = Path(value)
     return path if path.is_absolute() else project_root() / path
 
