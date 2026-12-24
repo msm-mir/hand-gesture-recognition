@@ -6,8 +6,8 @@ from utils import load_config, resolve_path, project_root
 def run_inference(source=None, weights_path=None, config_path=None, confidence=None):
     # Load the project configuration.
     cfg = load_config(config_path)
-    inf_cfg = cfg.get("inference", {})
     model_cfg = cfg.get("model", {})
+    inf_cfg = cfg.get("inference", {})
 
     # Set the default input source.
     source = inf_cfg.get("source", 0) if source is None else source
@@ -18,9 +18,10 @@ def run_inference(source=None, weights_path=None, config_path=None, confidence=N
     
     # Resolve the path if the source is a file.
     elif isinstance(source, str):
-        candidate = resolve_path(source)
-        if candidate.exists():
-            source = str(candidate)
+        source = resolve_path(source)
+        if not source.is_file():
+            raise FileNotFoundError(f"Input source not found: {source}")
+        source = str(source)
 
     # Set the default path to the best model weights.
     default_weights = resolve_path(
