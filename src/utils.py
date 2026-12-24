@@ -52,6 +52,7 @@ def set_seed(seed: int = 42) -> None:
         pass
 
 def ensure_directory(path) -> Path:
+    # Create the directory if it does not exist.
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
     return path
